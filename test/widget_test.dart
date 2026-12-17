@@ -1,48 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
-import 'package:taskflow/data/local_tasks.dart';
-import 'package:taskflow/main.dart';
-import 'package:taskflow/widgets/task_card.dart';
+import 'package:taskflow/features/tasks/data/local_task_repository.dart';
+import 'package:taskflow/features/tasks/view/task_card.dart';
+
+import 'support/test_app.dart';
 
 void main() {
-  // Tamaño de teléfono para que la lista quepa en la prueba.
-  setUp(() {
-    final view =
-        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
-    view.physicalSize = const Size(1080, 2340);
-    view.devicePixelRatio = 3;
-  });
+  usePhoneSize();
 
-  tearDown(() {
-    final view =
-        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
-    view.resetPhysicalSize();
-    view.resetDevicePixelRatio();
-  });
+  const tasks = LocalTaskRepository.sampleTasks;
 
   testWidgets('La lista desplazable llega hasta la última tarea local', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TaskFlowApp());
+    await tester.pumpWidget(buildTestApp());
+    await tester.pump();
 
-    expect(localTasks.length, greaterThanOrEqualTo(5));
+    expect(tasks.length, greaterThanOrEqualTo(5));
     expect(find.byType(TaskCard), findsWidgets);
 
     // ListView.builder solo construye lo visible: hay que desplazarse.
     await tester.scrollUntilVisible(
-      find.text(localTasks.last.title),
+      find.text(tasks.last.title),
       200,
       scrollable: find.byType(Scrollable),
     );
-    expect(find.text(localTasks.last.title), findsOneWidget);
+    expect(find.text(tasks.last.title), findsOneWidget);
   });
 
   testWidgets('Completar una tarea actualiza el contador de pendientes', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TaskFlowApp());
-    final pending = localTasks.where((task) => !task.completed).length;
+    await tester.pumpWidget(buildTestApp());
+    await tester.pump();
+    final pending = tasks.where((task) => !task.completed).length;
     expect(find.text('$pending'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Marcar como completada').first);
@@ -54,7 +47,8 @@ void main() {
   testWidgets('Lista, detalle y regreso al listado', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TaskFlowApp());
+    await tester.pumpWidget(buildTestApp());
+    await tester.pump();
 
     await tester.tap(find.text('Repasar variables y tipos en Dart'));
     await tester.pumpAndSettle();
@@ -68,16 +62,37 @@ void main() {
     expect(find.text('Detalle de tarea'), findsNothing);
   });
 
-  testWidgets('El detalle muestra el estado actual de la tarea', (
+  testWidgets('Completar desde el detalle también actualiza la lista', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TaskFlowApp());
-
-    await tester.tap(find.byTooltip('Marcar como completada').first);
+    await tester.pumpWidget(buildTestApp());
     await tester.pump();
+    final pending = tasks.where((task) => !task.completed).length;
+
     await tester.tap(find.text('Repasar variables y tipos en Dart'));
     await tester.pumpAndSettle();
-
+    await tester.tap(find.text('Marcar como completada'));
+    await tester.pump();
     expect(find.text('Estado: completada'), findsOneWidget);
+
+    await tester.tap(find.text('Volver al listado'));
+    await tester.pumpAndSettle();
+    expect(find.text('${pending - 1}'), findsOneWidget);
+  });
+
+  testWidgets('Un id inexistente muestra Tarea no encontrada', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(buildTestApp());
+    await tester.pump();
+
+    final context = tester.element(find.byType(TaskCard).first);
+    GoRouter.of(context).go('/task/999');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tarea no encontrada'), findsOneWidget);
+    await tester.tap(find.text('Volver al listado'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TaskCard), findsWidgets);
   });
 }

@@ -1,0 +1,39 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import 'package:taskflow/app/taskflow_app.dart';
+import 'package:taskflow/features/tasks/data/local_task_repository.dart';
+import 'package:taskflow/features/tasks/data/task_repository.dart';
+import 'package:taskflow/features/tasks/viewmodel/tasks_viewmodel.dart';
+
+/// Arma la app con los mismos providers que `main.dart`.
+Widget buildTestApp({TaskRepository repository = const LocalTaskRepository()}) {
+  return MultiProvider(
+    providers: [
+      Provider<TaskRepository>.value(value: repository),
+      ChangeNotifierProvider<TasksViewModel>(
+        create: (context) =>
+            TasksViewModel(context.read<TaskRepository>())..load(),
+      ),
+    ],
+    child: const TaskFlowApp(),
+  );
+}
+
+/// Usa un tamaño de teléfono para que la lista quepa en las pruebas.
+void usePhoneSize() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2340);
+    view.devicePixelRatio = 3;
+  });
+
+  tearDown(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.resetPhysicalSize();
+    view.resetDevicePixelRatio();
+  });
+}

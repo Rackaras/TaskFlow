@@ -1,35 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../data/local_tasks.dart';
-import '../models/task.dart';
-import '../theme/app_colors.dart';
+import '../../../core/app_colors.dart';
+import '../viewmodel/tasks_viewmodel.dart';
 
-/// Detalle de una tarea (Semana 2 - Sesión 4).
+/// Detalle de una tarea; la busca por id en el ViewModel compartido.
 class TaskDetailScreen extends StatelessWidget {
-  const TaskDetailScreen({super.key, required this.taskId, this.task});
+  const TaskDetailScreen({super.key, required this.taskId});
 
   final String taskId;
-  final Task? task;
-
-  /// Usa la tarea recibida o, si se abrió solo con el id, la busca localmente.
-  Task? get _resolvedTask {
-    if (task != null) return task;
-    final id = int.tryParse(taskId);
-    for (final item in localTasks) {
-      if (item.id == id) return item;
-    }
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {
-    final current = _resolvedTask;
+    final viewModel = context.watch<TasksViewModel>();
+    final id = int.tryParse(taskId);
+    final task = id == null ? null : viewModel.taskById(id);
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de tarea')),
-      body: current == null
+      body: task == null
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -49,26 +40,34 @@ class TaskDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    current.title,
+                    task.title,
                     style: textTheme.headlineSmall?.copyWith(
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  if (current.description.isNotEmpty) ...[
+                  if (task.description.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    Text(current.description),
+                    Text(task.description),
                   ],
                   const SizedBox(height: 16),
-                  Text('Prioridad: ${current.priority}'),
+                  Text('Prioridad: ${task.priority}'),
                   const SizedBox(height: 8),
                   Text(
-                    current.completed
-                        ? 'Estado: completada'
-                        : 'Estado: pendiente',
+                    task.completed ? 'Estado: completada' : 'Estado: pendiente',
                   ),
                   const SizedBox(height: 8),
-                  Text('Identificador: ${current.id}'),
+                  Text('Identificador: ${task.id}'),
                   const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: () =>
+                        context.read<TasksViewModel>().toggle(task.id),
+                    child: Text(
+                      task.completed
+                          ? 'Marcar como pendiente'
+                          : 'Marcar como completada',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: () => context.pop(),
                     child: const Text('Volver al listado'),

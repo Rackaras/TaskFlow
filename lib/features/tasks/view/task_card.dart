@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/task.dart';
-import '../theme/app_colors.dart';
+import '../domain/task.dart';
+import '../../../core/app_colors.dart';
 
 /// Tarjeta reutilizable que muestra título, prioridad, estado e icono.
 class TaskCard extends StatelessWidget {
