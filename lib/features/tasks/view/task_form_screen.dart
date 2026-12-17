@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/date_format.dart';
 import '../domain/task.dart';
+import '../domain/task_validators.dart';
 import '../viewmodel/tasks_viewmodel.dart';
 
 /// Formulario para crear una tarea o, con [taskId], editar una existente.
@@ -49,23 +50,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     super.dispose();
-  }
-
-  static String? validateTitle(String? value) {
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return 'El título es obligatorio';
-    if (text.length < 3) return 'Mínimo 3 caracteres';
-    if (text.length > 80) return 'Máximo 80 caracteres';
-    return null;
-  }
-
-  static String? validateDescription(String? value) {
-    if ((value?.trim().length ?? 0) > 200) return 'Máximo 200 caracteres';
-    return null;
-  }
-
-  static String? validatePriority(String? value) {
-    return value == null ? 'Elige una prioridad' : null;
   }
 
   Future<void> _pickDueDate() async {
@@ -147,7 +131,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 border: OutlineInputBorder(),
               ),
               textInputAction: TextInputAction.next,
-              validator: validateTitle,
+              validator: TaskValidators.title,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -157,7 +141,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
-              validator: validateDescription,
+              validator: TaskValidators.description,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
@@ -171,7 +155,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   DropdownMenuItem(value: priority, child: Text(priority)),
               ],
               onChanged: (value) => setState(() => _priority = value),
-              validator: validatePriority,
+              validator: TaskValidators.priority,
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
