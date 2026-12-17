@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Pantalla de bienvenida de TaskFlow (Semana 1 - Sesión 1).
-class WelcomeScreen extends StatelessWidget {
+/// Panel de bienvenida de TaskFlow con estado local (Semana 1 - Sesión 2).
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
   static const String appName = 'TaskFlow';
@@ -11,14 +11,36 @@ class WelcomeScreen extends StatelessWidget {
   static const String studentName = 'Raúl Cedeño Mendoza';
   static const String welcomeMessage =
       'Organiza tu día, una tarea a la vez. ¡Bienvenido a tu nuevo gestor de tareas!';
-  static const int pendingTasks = 5;
+  static const int initialPendingTasks = 5;
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  int _pendingTasks = WelcomeScreen.initialPendingTasks;
+  int _completedTasks = 0;
+
+  void _addTask() {
+    setState(() => _pendingTasks++);
+  }
+
+  void _completeTask() {
+    setState(() {
+      _pendingTasks--;
+      _completedTasks++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(appName), centerTitle: true),
+      appBar: AppBar(
+        title: const Text(WelcomeScreen.appName),
+        centerTitle: true,
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -37,7 +59,7 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  appName,
+                  WelcomeScreen.appName,
                   style: textTheme.headlineLarge?.copyWith(
                     color: AppColors.primary,
                     fontWeight: FontWeight.bold,
@@ -45,14 +67,14 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  courseName,
+                  WelcomeScreen.courseName,
                   style: textTheme.titleMedium?.copyWith(
                     color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 32),
                 Text(
-                  'Creador: $studentName',
+                  'Creador: ${WelcomeScreen.studentName}',
                   textAlign: TextAlign.center,
                   style: textTheme.titleLarge?.copyWith(
                     color: AppColors.textPrimary,
@@ -61,14 +83,38 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  welcomeMessage,
+                  WelcomeScreen.welcomeMessage,
                   textAlign: TextAlign.center,
                   style: textTheme.bodyLarge?.copyWith(
                     color: AppColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 32),
-                const _PendingTasksCard(count: pendingTasks),
+                _PendingTasksCard(
+                  pending: _pendingTasks,
+                  completed: _completedTasks,
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _addTask,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Agregar tarea'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton.icon(
+                        // Sin pendientes no hay nada que completar.
+                        onPressed: _pendingTasks > 0 ? _completeTask : null,
+                        icon: const Icon(Icons.check),
+                        label: const Text('Completar'),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -78,11 +124,12 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Tarjeta con el contador estático de tareas pendientes.
+/// Tarjeta con los contadores de tareas pendientes y completadas.
 class _PendingTasksCard extends StatelessWidget {
-  const _PendingTasksCard({required this.count});
+  const _PendingTasksCard({required this.pending, required this.completed});
 
-  final int count;
+  final int pending;
+  final int completed;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +146,7 @@ class _PendingTasksCard extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            '$count',
+            '$pending',
             style: textTheme.displayMedium?.copyWith(
               color: AppColors.primary,
               fontWeight: FontWeight.bold,
@@ -110,6 +157,13 @@ class _PendingTasksCard extends StatelessWidget {
             'tareas pendientes',
             style: textTheme.titleMedium?.copyWith(
               color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Completadas: $completed',
+            style: textTheme.bodyMedium?.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
         ],
