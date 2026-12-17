@@ -5,9 +5,10 @@ import '../theme/app_colors.dart';
 
 /// Tarjeta reutilizable que muestra título, prioridad, estado e icono.
 class TaskCard extends StatelessWidget {
-  const TaskCard({super.key, required this.task, this.onToggle});
+  const TaskCard({super.key, required this.task, this.onTap, this.onToggle});
 
   final Task task;
+  final VoidCallback? onTap;
   final VoidCallback? onToggle;
 
   Color get _priorityColor => switch (task.priority) {
@@ -47,6 +48,7 @@ class TaskCard extends StatelessWidget {
           backgroundColor: _priorityColor,
           side: BorderSide.none,
         ),
+        onTap: onTap,
       ),
     );
   }

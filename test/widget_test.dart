@@ -50,4 +50,34 @@ void main() {
 
     expect(find.text('${pending - 1}'), findsOneWidget);
   });
+
+  testWidgets('Lista, detalle y regreso al listado', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TaskFlowApp());
+
+    await tester.tap(find.text('Repasar variables y tipos en Dart'));
+    await tester.pumpAndSettle();
+    expect(find.text('Detalle de tarea'), findsOneWidget);
+    expect(find.text('Prioridad: Media'), findsOneWidget);
+    expect(find.text('Estado: pendiente'), findsOneWidget);
+
+    await tester.tap(find.text('Volver al listado'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TaskCard), findsWidgets);
+    expect(find.text('Detalle de tarea'), findsNothing);
+  });
+
+  testWidgets('El detalle muestra el estado actual de la tarea', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TaskFlowApp());
+
+    await tester.tap(find.byTooltip('Marcar como completada').first);
+    await tester.pump();
+    await tester.tap(find.text('Repasar variables y tipos en Dart'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Estado: completada'), findsOneWidget);
+  });
 }

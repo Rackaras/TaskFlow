@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../data/local_tasks.dart';
 import '../models/task.dart';
@@ -96,6 +97,7 @@ class _TaskListScreenState extends State<TaskListScreen> {
                 return TaskCard(
                   key: ValueKey(task.id),
                   task: task,
+                  onTap: () => context.push('/task/${task.id}', extra: task),
                   onToggle: () => _toggle(task.id),
                 );
               },
