@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'screens/welcome_screen.dart';
+import 'screens/task_list_screen.dart';
 import 'theme/app_colors.dart';
 
 void main() {
@@ -30,7 +30,7 @@ class TaskFlowApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const WelcomeScreen(),
+      home: const TaskListScreen(),
     );
   }
 }

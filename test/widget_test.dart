@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:taskflow/data/local_tasks.dart';
 import 'package:taskflow/main.dart';
+import 'package:taskflow/widgets/task_card.dart';
 
 void main() {
-  // Tamaño de teléfono para que los botones queden visibles en la prueba.
+  // Tamaño de teléfono para que la lista quepa en la prueba.
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -19,50 +21,33 @@ void main() {
     view.resetDevicePixelRatio();
   });
 
-  testWidgets('La bienvenida muestra app, curso, estudiante y contador', (
+  testWidgets('La lista desplazable llega hasta la última tarea local', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const TaskFlowApp());
 
-    expect(find.text('TaskFlow'), findsWidgets);
-    expect(find.text('Quinto "B"'), findsOneWidget);
-    expect(find.text('Creador: Raúl Cedeño Mendoza'), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
-    expect(find.text('tareas pendientes'), findsOneWidget);
-  });
+    expect(localTasks.length, greaterThanOrEqualTo(5));
+    expect(find.byType(TaskCard), findsWidgets);
 
-  testWidgets('Agregar y completar cambian los contadores', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const TaskFlowApp());
-
-    await tester.tap(find.text('Agregar tarea'));
-    await tester.pump();
-    expect(find.text('6'), findsOneWidget);
-
-    await tester.tap(find.text('Completar'));
-    await tester.pump();
-    expect(find.text('5'), findsOneWidget);
-    expect(find.text('Completadas: 1'), findsOneWidget);
-  });
-
-  testWidgets('Completar se deshabilita al llegar a cero pendientes', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const TaskFlowApp());
-
-    for (var i = 0; i < 5; i++) {
-      await tester.tap(find.text('Completar'));
-      await tester.pump();
-    }
-
-    expect(find.text('0'), findsOneWidget);
-    final button = tester.widget<FilledButton>(
-      find.ancestor(
-        of: find.text('Completar'),
-        matching: find.byWidgetPredicate((w) => w is FilledButton),
-      ),
+    // ListView.builder solo construye lo visible: hay que desplazarse.
+    await tester.scrollUntilVisible(
+      find.text(localTasks.last.title),
+      200,
+      scrollable: find.byType(Scrollable),
     );
-    expect(button.onPressed, isNull);
+    expect(find.text(localTasks.last.title), findsOneWidget);
+  });
+
+  testWidgets('Completar una tarea actualiza el contador de pendientes', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TaskFlowApp());
+    final pending = localTasks.where((task) => !task.completed).length;
+    expect(find.text('$pending'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Marcar como completada').first);
+    await tester.pump();
+
+    expect(find.text('${pending - 1}'), findsOneWidget);
   });
 }
