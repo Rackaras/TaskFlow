@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
+import '../../../core/date_format.dart';
 import '../viewmodel/tasks_viewmodel.dart';
 
 /// Detalle de una tarea; la busca por id en el ViewModel compartido.
@@ -55,6 +56,10 @@ class TaskDetailScreen extends StatelessWidget {
                   Text(
                     task.completed ? 'Estado: completada' : 'Estado: pendiente',
                   ),
+                  if (task.dueDate != null) ...[
+                    const SizedBox(height: 8),
+                    Text('Fecha límite: ${formatDate(task.dueDate!)}'),
+                  ],
                   const SizedBox(height: 8),
                   Text('Identificador: ${task.id}'),
                   const SizedBox(height: 24),

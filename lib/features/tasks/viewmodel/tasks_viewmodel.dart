@@ -47,6 +47,30 @@ class TasksViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Agrega una tarea al inicio de la lista. Por ahora solo en memoria.
+  void addTask({
+    required String title,
+    String description = '',
+    String priority = 'Media',
+    DateTime? dueDate,
+  }) {
+    final nextId = _tasks.isEmpty
+        ? 1
+        : _tasks.map((task) => task.id).reduce((a, b) => a > b ? a : b) + 1;
+    _tasks = [
+      Task(
+        id: nextId,
+        title: title.trim(),
+        description: description.trim(),
+        priority: priority,
+        dueDate: dueDate,
+      ),
+      ..._tasks,
+    ];
+    _status = TasksStatus.loaded;
+    notifyListeners();
+  }
+
   void toggle(int id) {
     _tasks = [
       for (final task in _tasks)

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/app_colors.dart';
 import '../features/tasks/view/task_detail_screen.dart';
+import '../features/tasks/view/task_form_screen.dart';
 import '../features/tasks/view/task_list_screen.dart';
 
 class TaskFlowApp extends StatefulWidget {
@@ -21,6 +22,10 @@ class _TaskFlowAppState extends State<TaskFlowApp> {
     _router = GoRouter(
       routes: [
         GoRoute(path: '/', builder: (context, state) => const TaskListScreen()),
+        GoRoute(
+          path: '/new',
+          builder: (context, state) => const TaskFormScreen(),
+        ),
         GoRoute(
           path: '/task/:id',
           builder: (context, state) =>

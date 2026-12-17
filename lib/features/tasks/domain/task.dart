@@ -8,6 +8,7 @@ class Task {
     this.description = '',
     this.priority = 'Media',
     this.completed = false,
+    this.dueDate,
   });
 
   /// Crea una tarea desde el JSON de la API.
@@ -33,18 +34,24 @@ class Task {
   final String priority;
   final bool completed;
 
+  /// Fecha límite opcional; la API no la guarda.
+  final DateTime? dueDate;
+
   Task copyWith({
+    int? id,
     String? title,
     String? description,
     String? priority,
     bool? completed,
+    DateTime? dueDate,
   }) {
     return Task(
-      id: id,
+      id: id ?? this.id,
       title: title ?? this.title,
       description: description ?? this.description,
       priority: priority ?? this.priority,
       completed: completed ?? this.completed,
+      dueDate: dueDate ?? this.dueDate,
     );
   }
 }

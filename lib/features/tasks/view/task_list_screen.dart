@@ -14,12 +14,24 @@ class TaskListScreen extends StatelessWidget {
   static const String courseName = 'Quinto "B"';
   static const String studentName = 'Raúl Cedeño Mendoza';
 
+  Future<void> _openCreateForm(BuildContext context) async {
+    final created = await context.push<bool>('/new');
+    if (!context.mounted || created != true) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Tarea creada')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksViewModel>();
     final isLoading = viewModel.status == TasksStatus.loading;
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openCreateForm(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Nueva tarea'),
+      ),
       appBar: AppBar(
         title: const Text(appName),
         centerTitle: true,
