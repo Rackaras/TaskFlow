@@ -25,6 +25,7 @@ class TaskListScreen extends StatelessWidget {
     final viewModel = context.read<TasksViewModel>();
     final ok = await viewModel.toggle(id);
     if (ok || !context.mounted) return;
+    final canRetry = viewModel.lastFailure?.canRetry ?? true;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -32,6 +33,12 @@ class TaskListScreen extends StatelessWidget {
           content: Text(
             viewModel.errorMessage ?? TasksViewModel.updateErrorMessage,
           ),
+          action: canRetry
+              ? SnackBarAction(
+                  label: 'Reintentar',
+                  onPressed: () => _toggle(context, id),
+                )
+              : null,
         ),
       );
   }

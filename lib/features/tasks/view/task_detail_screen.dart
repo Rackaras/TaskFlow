@@ -12,20 +12,46 @@ class TaskDetailScreen extends StatelessWidget {
 
   final String taskId;
 
-  void _showMessage(BuildContext context, String message) {
+  void _showMessage(
+    BuildContext context,
+    String message, {
+    VoidCallback? onRetry,
+  }) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: onRetry == null
+              ? null
+              : SnackBarAction(label: 'Reintentar', onPressed: onRetry),
+        ),
+      );
+  }
+
+  /// Muestra el error de la última escritura y ofrece reintentar si aplica.
+  void _showFailure(
+    BuildContext context,
+    TasksViewModel viewModel,
+    VoidCallback retry,
+  ) {
+    final canRetry = viewModel.lastFailure?.canRetry ?? true;
+    _showMessage(
+      context,
+      viewModel.errorMessage ?? 'Ocurrió un error',
+      onRetry: canRetry ? retry : null,
+    );
   }
 
   Future<void> _toggle(BuildContext context, int id) async {
     final viewModel = context.read<TasksViewModel>();
     final ok = await viewModel.toggle(id);
     if (!context.mounted) return;
-    _showMessage(
-      context,
-      ok ? 'Tarea actualizada' : viewModel.errorMessage ?? 'Error',
-    );
+    if (ok) {
+      _showMessage(context, 'Tarea actualizada');
+    } else {
+      _showFailure(context, viewModel, () => _toggle(context, id));
+    }
   }
 
   Future<void> _edit(BuildContext context, int id) async {
@@ -53,7 +79,10 @@ class TaskDetailScreen extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
+    await _confirmedDelete(context, id);
+  }
 
+  Future<void> _confirmedDelete(BuildContext context, int id) async {
     final viewModel = context.read<TasksViewModel>();
     final ok = await viewModel.deleteTask(id);
     if (!context.mounted) return;
@@ -61,7 +90,7 @@ class TaskDetailScreen extends StatelessWidget {
       _showMessage(context, 'Tarea eliminada');
       context.pop();
     } else {
-      _showMessage(context, viewModel.errorMessage ?? 'Error');
+      _showFailure(context, viewModel, () => _confirmedDelete(context, id));
     }
   }
 
@@ -117,7 +146,9 @@ class TaskDetailScreen extends StatelessWidget {
                   Text('Identificador: ${task.id}'),
                   const SizedBox(height: 24),
                   FilledButton(
-                    onPressed: () => _toggle(context, task.id),
+                    onPressed: viewModel.isSaving
+                        ? null
+                        : () => _toggle(context, task.id),
                     child: Text(
                       task.completed
                           ? 'Marcar como pendiente'
@@ -126,13 +157,17 @@ class TaskDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: () => _edit(context, task.id),
+                    onPressed: viewModel.isSaving
+                        ? null
+                        : () => _edit(context, task.id),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Editar tarea'),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: () => _delete(context, task.id),
+                    onPressed: viewModel.isSaving
+                        ? null
+                        : () => _delete(context, task.id),
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Eliminar tarea'),
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/task_failure.dart';
 import '../data/task_repository.dart';
 import '../domain/task.dart';
 
@@ -20,10 +21,19 @@ class TasksViewModel extends ChangeNotifier {
   TasksStatus _status = TasksStatus.loading;
   List<Task> _tasks = const [];
   String? _errorMessage;
+  TaskFailure? _lastFailure;
+  bool _isLoading = false;
+  bool _isSaving = false;
 
   TasksStatus get status => _status;
   List<Task> get tasks => _tasks;
   String? get errorMessage => _errorMessage;
+
+  /// Último fallo tipado, para decidir si ofrecer Reintentar.
+  TaskFailure? get lastFailure => _lastFailure;
+
+  /// `true` mientras se envía una escritura; evita envíos duplicados.
+  bool get isSaving => _isSaving;
   int get pendingCount => _tasks.where((task) => !task.completed).length;
 
   Task? taskById(int id) {
@@ -35,19 +45,22 @@ class TasksViewModel extends ChangeNotifier {
 
   /// Carga (o recarga) las tareas; también se usa para Reintentar.
   Future<void> load() async {
+    if (_isLoading) return;
+    _isLoading = true;
     _status = TasksStatus.loading;
-    _errorMessage = null;
+    _clearError();
     notifyListeners();
     try {
       _tasks = List.of(await _repository.getTasks());
       _status = _tasks.isEmpty ? TasksStatus.empty : TasksStatus.loaded;
     } catch (error) {
-      debugPrint('Error al cargar tareas: $error');
       _tasks = const [];
-      _errorMessage = loadErrorMessage;
       _status = TasksStatus.error;
+      _setError(error, loadErrorMessage);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   /// Crea la tarea en el repositorio y la agrega al inicio de la lista.
@@ -56,7 +69,7 @@ class TasksViewModel extends ChangeNotifier {
     String description = '',
     String priority = 'Media',
     DateTime? dueDate,
-  }) async {
+  }) {
     final draft = Task(
       id: 0,
       title: title.trim(),
@@ -64,61 +77,70 @@ class TasksViewModel extends ChangeNotifier {
       priority: priority,
       dueDate: dueDate,
     );
-    try {
+    return _save(createErrorMessage, () async {
       final created = await _repository.createTask(draft);
       // Se conservan los datos del formulario; del repositorio solo el id.
-      final task = draft.copyWith(id: created.id);
-      _tasks = [task, ..._tasks];
+      _tasks = [draft.copyWith(id: created.id), ..._tasks];
       _status = TasksStatus.loaded;
-      _errorMessage = null;
-      notifyListeners();
-      return true;
-    } catch (error) {
-      debugPrint('Error al crear tarea: $error');
-      _errorMessage = createErrorMessage;
-      notifyListeners();
-      return false;
-    }
+    });
   }
 
   /// Envía los cambios y reemplaza la tarea en la lista si salen bien.
-  Future<bool> updateTask(Task task) async {
-    try {
+  Future<bool> updateTask(Task task) {
+    return _save(updateErrorMessage, () async {
       await _repository.updateTask(task);
       _tasks = [
         for (final item in _tasks)
           if (item.id == task.id) task else item,
       ];
-      _errorMessage = null;
-      notifyListeners();
-      return true;
-    } catch (error) {
-      debugPrint('Error al actualizar tarea: $error');
-      _errorMessage = updateErrorMessage;
-      notifyListeners();
-      return false;
-    }
+    });
   }
 
-  Future<bool> deleteTask(int id) async {
-    try {
+  Future<bool> deleteTask(int id) {
+    return _save(deleteErrorMessage, () async {
       await _repository.deleteTask(id);
       _tasks = _tasks.where((task) => task.id != id).toList();
       _status = _tasks.isEmpty ? TasksStatus.empty : TasksStatus.loaded;
-      _errorMessage = null;
-      notifyListeners();
-      return true;
-    } catch (error) {
-      debugPrint('Error al eliminar tarea: $error');
-      _errorMessage = deleteErrorMessage;
-      notifyListeners();
-      return false;
-    }
+    });
   }
 
   Future<bool> toggle(int id) async {
     final task = taskById(id);
     if (task == null) return false;
     return updateTask(task.copyWith(completed: !task.completed));
+  }
+
+  /// Ejecuta una escritura de una en una; la lista solo cambia si sale bien.
+  Future<bool> _save(String fallback, Future<void> Function() action) async {
+    if (_isSaving) return false;
+    _isSaving = true;
+    _clearError();
+    notifyListeners();
+    try {
+      await action();
+      return true;
+    } catch (error) {
+      _setError(error, fallback);
+      return false;
+    } finally {
+      _isSaving = false;
+      notifyListeners();
+    }
+  }
+
+  void _clearError() {
+    _errorMessage = null;
+    _lastFailure = null;
+  }
+
+  void _setError(Object error, String fallback) {
+    debugPrint('$fallback $error');
+    if (error is TaskFailure) {
+      _lastFailure = error;
+      _errorMessage = error.message;
+    } else {
+      _lastFailure = null;
+      _errorMessage = fallback;
+    }
   }
 }

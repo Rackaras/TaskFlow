@@ -24,7 +24,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   DateTime? _dueDate;
   Task? _editingTask;
   bool _initialized = false;
-  bool _saving = false;
 
   bool get _isEditing => widget.taskId != null;
 
@@ -83,8 +82,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final viewModel = context.read<TasksViewModel>();
-    setState(() => _saving = true);
-
     final editing = _editingTask;
     final saved = editing == null
         ? await viewModel.addTask(
@@ -103,7 +100,6 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           );
 
     if (!mounted) return;
-    setState(() => _saving = false);
     if (saved) {
       context.pop(true);
     } else {
@@ -116,6 +112,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     final title = _isEditing ? 'Editar tarea' : 'Nueva tarea';
+    final saving = context.watch<TasksViewModel>().isSaving;
 
     if (_isEditing && _editingTask == null) {
       return Scaffold(
@@ -187,13 +184,20 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
             ),
             const SizedBox(height: 24),
+            // Deshabilitado mientras se envía para no crear duplicados.
             FilledButton(
-              onPressed: _saving ? null : _submit,
-              child: const Text('Guardar'),
+              onPressed: saving ? null : _submit,
+              child: saving
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Guardar'),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: _saving ? null : () => context.pop(false),
+              onPressed: saving ? null : () => context.pop(false),
               child: const Text('Cancelar'),
             ),
           ],
