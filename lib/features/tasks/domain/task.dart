@@ -10,6 +10,20 @@ class Task {
     this.completed = false,
   });
 
+  /// Crea una tarea desde el JSON de la API.
+  ///
+  /// La API no envía descripción ni prioridad, así que usan sus valores por
+  /// defecto cuando faltan.
+  factory Task.fromJson(Map<String, dynamic> json) {
+    return Task(
+      id: json['id'] as int,
+      title: json['title'] as String,
+      description: json['description'] as String? ?? '',
+      priority: json['priority'] as String? ?? 'Media',
+      completed: json['completed'] as bool? ?? false,
+    );
+  }
+
   /// Prioridades admitidas, de mayor a menor.
   static const List<String> priorities = ['Alta', 'Media', 'Baja'];
 

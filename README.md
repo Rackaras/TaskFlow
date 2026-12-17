@@ -38,7 +38,7 @@ notificaciones.
 
 ## Modelo de datos
 
-La clase `Task` está en `lib/models/task.dart`.
+La clase `Task` está en `lib/features/tasks/domain/task.dart`.
 
 | Campo | Tipo | Descripción |
 |---|---|---|

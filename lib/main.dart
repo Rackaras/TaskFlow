@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'app/taskflow_app.dart';
 import 'features/tasks/data/local_task_repository.dart';
+import 'features/tasks/data/task_api_service.dart';
 import 'features/tasks/data/task_repository.dart';
 import 'features/tasks/viewmodel/tasks_viewmodel.dart';
 
@@ -10,6 +11,7 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
+        Provider<TaskApiService>(create: (_) => TaskApiService()),
         Provider<TaskRepository>(create: (_) => const LocalTaskRepository()),
         ChangeNotifierProvider<TasksViewModel>(
           create: (context) =>
