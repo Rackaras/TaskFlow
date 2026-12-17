@@ -25,7 +25,11 @@ void main() {
     await tester.scrollUntilVisible(
       find.text(tasks.last.title),
       200,
-      scrollable: find.byType(Scrollable),
+      // El campo de búsqueda también tiene un Scrollable: se usa el de la lista.
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
     );
     expect(find.text(tasks.last.title), findsOneWidget);
   });
@@ -38,7 +42,10 @@ void main() {
     final pending = tasks.where((task) => !task.completed).length;
     expect(find.text('$pending'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Marcar como completada').first);
+    final toggle = find.byTooltip('Marcar como completada').first;
+    await tester.ensureVisible(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(toggle);
     await tester.pump();
 
     expect(find.text('${pending - 1}'), findsOneWidget);

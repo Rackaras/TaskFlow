@@ -32,6 +32,9 @@ class SettingsScreen extends StatelessWidget {
                 ButtonSegment(value: order, label: Text(order.label)),
             ],
             selected: {settings.sortOrder},
+            // Sin la marca de selección el texto cabe en pantallas angostas;
+            // el segmento elegido ya se distingue por el color.
+            showSelectedIcon: false,
             onSelectionChanged: (selection) =>
                 settings.setSortOrder(selection.first),
           ),

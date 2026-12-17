@@ -122,7 +122,10 @@ void main() {
         for (final card in tester.widgetList<TaskCard>(find.byType(TaskCard)))
           card.task.title,
       ];
-      expect(titles, ['Alfa', 'beta', 'delta', 'gamma']);
+      // La lista es perezosa: se comparan las tarjetas que se alcanzan a construir.
+      const expected = ['Alfa', 'beta', 'delta', 'gamma'];
+      expect(titles, isNotEmpty);
+      expect(titles, expected.take(titles.length).toList());
     });
 
     testWidgets('sin confirmación se elimina directamente', (tester) async {

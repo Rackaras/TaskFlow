@@ -11,5 +11,7 @@ class AppColors {
   static const Color background = Color(0xFFF6F3EE); // Crema
   static const Color surface = Color(0xFFFFFFFF);
   static const Color textPrimary = Color(0xFF3D4451);
-  static const Color textSecondary = Color(0xFF7A8290);
+  // Más oscuro que antes (0xFF7A8290) para llegar al contraste 4.5:1 de WCAG
+  // AA sobre el fondo crema y la tarjeta lavanda.
+  static const Color textSecondary = Color(0xFF4F5663);
 }
