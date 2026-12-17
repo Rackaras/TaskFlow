@@ -44,4 +44,16 @@ class LocalTaskRepository implements TaskRepository {
 
   @override
   Future<List<Task>> getTasks() async => sampleTasks;
+
+  // Sin servidor: el ViewModel ya mantiene la lista en memoria.
+  static int _nextId = 100;
+
+  @override
+  Future<Task> createTask(Task task) async => task.copyWith(id: _nextId++);
+
+  @override
+  Future<void> updateTask(Task task) async {}
+
+  @override
+  Future<void> deleteTask(int id) async {}
 }

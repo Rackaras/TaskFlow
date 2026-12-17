@@ -35,4 +35,29 @@ class TaskApiService {
       for (final row in rows) Task.fromJson(Map<String, dynamic>.from(row)),
     ];
   }
+
+  /// POST /todos. Devuelve la tarea con el id que asignó el servidor.
+  Future<Task> createTask(Task task) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/todos',
+      data: {...task.toJson(), 'userId': userId},
+    );
+    debugPrint('POST /todos → HTTP ${response.statusCode}');
+    return Task.fromJson(response.data!);
+  }
+
+  /// PATCH /todos/:id con los campos editables.
+  Future<void> updateTask(Task task) async {
+    final response = await _dio.patch<dynamic>(
+      '/todos/${task.id}',
+      data: task.toJson(),
+    );
+    debugPrint('PATCH /todos/${task.id} → HTTP ${response.statusCode}');
+  }
+
+  /// DELETE /todos/:id.
+  Future<void> deleteTask(int id) async {
+    final response = await _dio.delete<dynamic>('/todos/$id');
+    debugPrint('DELETE /todos/$id → HTTP ${response.statusCode}');
+  }
 }

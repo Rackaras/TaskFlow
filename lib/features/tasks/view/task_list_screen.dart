@@ -21,6 +21,21 @@ class TaskListScreen extends StatelessWidget {
         .showSnackBar(const SnackBar(content: Text('Tarea creada')));
   }
 
+  Future<void> _toggle(BuildContext context, int id) async {
+    final viewModel = context.read<TasksViewModel>();
+    final ok = await viewModel.toggle(id);
+    if (ok || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            viewModel.errorMessage ?? TasksViewModel.updateErrorMessage,
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksViewModel>();
@@ -77,8 +92,7 @@ class TaskListScreen extends StatelessWidget {
                       key: ValueKey(task.id),
                       task: task,
                       onTap: () => context.push('/task/${task.id}'),
-                      onToggle: () =>
-                          context.read<TasksViewModel>().toggle(task.id),
+                      onToggle: () => _toggle(context, task.id),
                     );
                   },
                 ),

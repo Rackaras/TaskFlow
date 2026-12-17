@@ -11,6 +11,9 @@ class TasksViewModel extends ChangeNotifier {
   TasksViewModel(this._repository);
 
   static const String loadErrorMessage = 'No se pudieron cargar las tareas.';
+  static const String createErrorMessage = 'No se pudo crear la tarea.';
+  static const String updateErrorMessage = 'No se pudo actualizar la tarea.';
+  static const String deleteErrorMessage = 'No se pudo eliminar la tarea.';
 
   final TaskRepository _repository;
 
@@ -47,35 +50,75 @@ class TasksViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Agrega una tarea al inicio de la lista. Por ahora solo en memoria.
-  void addTask({
+  /// Crea la tarea en el repositorio y la agrega al inicio de la lista.
+  Future<bool> addTask({
     required String title,
     String description = '',
     String priority = 'Media',
     DateTime? dueDate,
-  }) {
-    final nextId = _tasks.isEmpty
-        ? 1
-        : _tasks.map((task) => task.id).reduce((a, b) => a > b ? a : b) + 1;
-    _tasks = [
-      Task(
-        id: nextId,
-        title: title.trim(),
-        description: description.trim(),
-        priority: priority,
-        dueDate: dueDate,
-      ),
-      ..._tasks,
-    ];
-    _status = TasksStatus.loaded;
-    notifyListeners();
+  }) async {
+    final draft = Task(
+      id: 0,
+      title: title.trim(),
+      description: description.trim(),
+      priority: priority,
+      dueDate: dueDate,
+    );
+    try {
+      final created = await _repository.createTask(draft);
+      // Se conservan los datos del formulario; del repositorio solo el id.
+      final task = draft.copyWith(id: created.id);
+      _tasks = [task, ..._tasks];
+      _status = TasksStatus.loaded;
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    } catch (error) {
+      debugPrint('Error al crear tarea: $error');
+      _errorMessage = createErrorMessage;
+      notifyListeners();
+      return false;
+    }
   }
 
-  void toggle(int id) {
-    _tasks = [
-      for (final task in _tasks)
-        if (task.id == id) task.copyWith(completed: !task.completed) else task,
-    ];
-    notifyListeners();
+  /// Envía los cambios y reemplaza la tarea en la lista si salen bien.
+  Future<bool> updateTask(Task task) async {
+    try {
+      await _repository.updateTask(task);
+      _tasks = [
+        for (final item in _tasks)
+          if (item.id == task.id) task else item,
+      ];
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    } catch (error) {
+      debugPrint('Error al actualizar tarea: $error');
+      _errorMessage = updateErrorMessage;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> deleteTask(int id) async {
+    try {
+      await _repository.deleteTask(id);
+      _tasks = _tasks.where((task) => task.id != id).toList();
+      _status = _tasks.isEmpty ? TasksStatus.empty : TasksStatus.loaded;
+      _errorMessage = null;
+      notifyListeners();
+      return true;
+    } catch (error) {
+      debugPrint('Error al eliminar tarea: $error');
+      _errorMessage = deleteErrorMessage;
+      notifyListeners();
+      return false;
+    }
+  }
+
+  Future<bool> toggle(int id) async {
+    final task = taskById(id);
+    if (task == null) return false;
+    return updateTask(task.copyWith(completed: !task.completed));
   }
 }

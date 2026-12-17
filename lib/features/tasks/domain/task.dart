@@ -25,6 +25,16 @@ class Task {
     );
   }
 
+  /// JSON que se envía a la API en POST y PATCH.
+  Map<String, dynamic> toJson() {
+    return {
+      'title': title,
+      'description': description,
+      'priority': priority,
+      'completed': completed,
+    };
+  }
+
   /// Prioridades admitidas, de mayor a menor.
   static const List<String> priorities = ['Alta', 'Media', 'Baja'];
 

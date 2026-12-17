@@ -6,9 +6,11 @@ import '../../../core/date_format.dart';
 import '../domain/task.dart';
 import '../viewmodel/tasks_viewmodel.dart';
 
-/// Formulario para registrar una tarea (Semana 5 - Sesión 9).
+/// Formulario para crear una tarea o, con [taskId], editar una existente.
 class TaskFormScreen extends StatefulWidget {
-  const TaskFormScreen({super.key});
+  const TaskFormScreen({super.key, this.taskId});
+
+  final String? taskId;
 
   @override
   State<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -20,6 +22,28 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   final _descriptionController = TextEditingController();
   String? _priority;
   DateTime? _dueDate;
+  Task? _editingTask;
+  bool _initialized = false;
+  bool _saving = false;
+
+  bool get _isEditing => widget.taskId != null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized || !_isEditing) return;
+    _initialized = true;
+    final id = int.tryParse(widget.taskId!);
+    final task = id == null
+        ? null
+        : context.read<TasksViewModel>().taskById(id);
+    if (task == null) return;
+    _editingTask = task;
+    _titleController.text = task.title;
+    _descriptionController.text = task.description;
+    _priority = Task.priorities.contains(task.priority) ? task.priority : null;
+    _dueDate = task.dueDate;
+  }
 
   @override
   void dispose() {
@@ -56,21 +80,64 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     if (picked != null) setState(() => _dueDate = picked);
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    context.read<TasksViewModel>().addTask(
-      title: _titleController.text,
-      description: _descriptionController.text,
-      priority: _priority!,
-      dueDate: _dueDate,
-    );
-    context.pop(true);
+    final viewModel = context.read<TasksViewModel>();
+    setState(() => _saving = true);
+
+    final editing = _editingTask;
+    final saved = editing == null
+        ? await viewModel.addTask(
+            title: _titleController.text,
+            description: _descriptionController.text,
+            priority: _priority!,
+            dueDate: _dueDate,
+          )
+        : await viewModel.updateTask(
+            editing.copyWith(
+              title: _titleController.text.trim(),
+              description: _descriptionController.text.trim(),
+              priority: _priority,
+              dueDate: _dueDate,
+            ),
+          );
+
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (saved) {
+      context.pop(true);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(viewModel.errorMessage ?? 'No se pudo guardar')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final title = _isEditing ? 'Editar tarea' : 'Nueva tarea';
+
+    if (_isEditing && _editingTask == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Tarea no encontrada'),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => context.go('/'),
+                child: const Text('Volver al listado'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Nueva tarea')),
+      appBar: AppBar(title: Text(title)),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -120,10 +187,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: const Text('Guardar')),
+            FilledButton(
+              onPressed: _saving ? null : _submit,
+              child: const Text('Guardar'),
+            ),
             const SizedBox(height: 12),
             OutlinedButton(
-              onPressed: () => context.pop(false),
+              onPressed: _saving ? null : () => context.pop(false),
               child: const Text('Cancelar'),
             ),
           ],
