@@ -54,6 +54,10 @@ class TaskDetailScreen extends StatelessWidget {
                       color: AppColors.textPrimary,
                     ),
                   ),
+                  if (current.description.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(current.description),
+                  ],
                   const SizedBox(height: 16),
                   Text('Prioridad: ${current.priority}'),
                   const SizedBox(height: 8),
