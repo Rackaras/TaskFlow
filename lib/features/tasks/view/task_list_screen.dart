@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
+import '../../settings/settings_viewmodel.dart';
+import '../domain/task_sort.dart';
 import '../viewmodel/tasks_viewmodel.dart';
 import 'task_card.dart';
 
@@ -46,7 +48,9 @@ class TaskListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksViewModel>();
+    final sortOrder = context.watch<SettingsViewModel>().sortOrder;
     final isLoading = viewModel.status == TasksStatus.loading;
+    final visibleTasks = sortTasks(viewModel.tasks, sortOrder);
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -64,6 +68,11 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().load(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Preferencias',
+            onPressed: () => context.push('/settings'),
+            icon: const Icon(Icons.tune),
           ),
         ],
       ),
@@ -92,9 +101,9 @@ class TaskListScreen extends StatelessWidget {
                 child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  itemCount: viewModel.tasks.length,
+                  itemCount: visibleTasks.length,
                   itemBuilder: (context, index) {
-                    final task = viewModel.tasks[index];
+                    final task = visibleTasks[index];
                     return TaskCard(
                       key: ValueKey(task.id),
                       task: task,

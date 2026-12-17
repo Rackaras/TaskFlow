@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
 import '../../../core/date_format.dart';
+import '../../settings/settings_viewmodel.dart';
 import '../viewmodel/tasks_viewmodel.dart';
 
 /// Detalle de una tarea; la busca por id en el ViewModel compartido.
@@ -61,6 +62,11 @@ class TaskDetailScreen extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context, int id) async {
+    // La confirmación se puede desactivar en Preferencias.
+    if (!context.read<SettingsViewModel>().confirmDelete) {
+      await _confirmedDelete(context, id);
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(

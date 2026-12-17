@@ -3,14 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import 'package:taskflow/app/taskflow_app.dart';
+import 'package:taskflow/core/settings_store.dart';
+import 'package:taskflow/features/settings/settings_viewmodel.dart';
 import 'package:taskflow/features/tasks/data/local_task_repository.dart';
 import 'package:taskflow/features/tasks/data/task_repository.dart';
 import 'package:taskflow/features/tasks/viewmodel/tasks_viewmodel.dart';
 
+import 'memory_settings_store.dart';
+
 /// Arma la app con los mismos providers que `main.dart`.
-Widget buildTestApp({TaskRepository repository = const LocalTaskRepository()}) {
+Widget buildTestApp({
+  TaskRepository repository = const LocalTaskRepository(),
+  SettingsStore? settingsStore,
+}) {
   return MultiProvider(
     providers: [
+      ChangeNotifierProvider<SettingsViewModel>(
+        create: (_) =>
+            SettingsViewModel(settingsStore ?? MemorySettingsStore()),
+      ),
       Provider<TaskRepository>.value(value: repository),
       ChangeNotifierProvider<TasksViewModel>(
         create: (context) =>
