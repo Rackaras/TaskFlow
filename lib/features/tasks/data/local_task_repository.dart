@@ -1,7 +1,9 @@
 import '../domain/task.dart';
 import 'task_repository.dart';
 
-/// Implementación local de [TaskRepository] mientras no hay API.
+/// Implementación local de [TaskRepository] con datos de ejemplo.
+///
+/// La app usa la API; esta versión sirve para pruebas y para trabajar sin red.
 class LocalTaskRepository implements TaskRepository {
   const LocalTaskRepository();
 

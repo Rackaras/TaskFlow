@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import 'package:taskflow/app/taskflow_app.dart';
 import 'package:taskflow/features/tasks/data/local_task_repository.dart';
-import 'package:taskflow/features/tasks/data/task_api_service.dart';
 import 'package:taskflow/features/tasks/data/task_repository.dart';
 import 'package:taskflow/features/tasks/viewmodel/tasks_viewmodel.dart';
 
@@ -12,7 +11,6 @@ import 'package:taskflow/features/tasks/viewmodel/tasks_viewmodel.dart';
 Widget buildTestApp({TaskRepository repository = const LocalTaskRepository()}) {
   return MultiProvider(
     providers: [
-      Provider<TaskApiService>(create: (_) => TaskApiService()),
       Provider<TaskRepository>.value(value: repository),
       ChangeNotifierProvider<TasksViewModel>(
         create: (context) =>

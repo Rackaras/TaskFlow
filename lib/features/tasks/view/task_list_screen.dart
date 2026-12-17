@@ -3,11 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_colors.dart';
-import '../data/task_api_service.dart';
 import '../viewmodel/tasks_viewmodel.dart';
 import 'task_card.dart';
 
-/// Listado de tareas; el estado vive en [TasksViewModel].
+/// Listado de tareas con una vista para cada estado del ViewModel.
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
@@ -15,31 +14,10 @@ class TaskListScreen extends StatelessWidget {
   static const String courseName = 'Quinto "B"';
   static const String studentName = 'Raúl Cedeño Mendoza';
 
-  /// Prueba temporal de la API: la lista sigue siendo local hasta la Sesión 8.
-  Future<void> _probeApi(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      final tasks = await context.read<TaskApiService>().fetchTasks();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'API: ${tasks.length} tareas recibidas. '
-            'Primera: ${tasks.first.title}',
-          ),
-        ),
-      );
-    } catch (error) {
-      debugPrint('Error al consultar la API: $error');
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se pudo consultar la API')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<TasksViewModel>();
-    final textTheme = Theme.of(context).textTheme;
+    final isLoading = viewModel.status == TasksStatus.loading;
 
     return Scaffold(
       appBar: AppBar(
@@ -47,72 +25,143 @@ class TaskListScreen extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            tooltip: 'Probar API',
-            onPressed: () => _probeApi(context),
-            icon: const Icon(Icons.cloud_download_outlined),
+            tooltip: 'Actualizar tareas',
+            onPressed: isLoading
+                ? null
+                : () => context.read<TasksViewModel>().load(),
+            icon: const Icon(Icons.refresh),
           ),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.accent, width: 2),
+          _SummaryHeader(pendingCount: viewModel.pendingCount),
+          Expanded(
+            child: switch (viewModel.status) {
+              TasksStatus.loading => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              TasksStatus.empty => const _MessageView(
+                icon: Icons.inbox_outlined,
+                message: 'No hay tareas por ahora.',
+                actionLabel: 'Actualizar',
+              ),
+              TasksStatus.error => _MessageView(
+                icon: Icons.cloud_off,
+                message:
+                    viewModel.errorMessage ?? TasksViewModel.loadErrorMessage,
+                actionLabel: 'Reintentar',
+              ),
+              TasksStatus.loaded => RefreshIndicator(
+                onRefresh: () => context.read<TasksViewModel>().load(),
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  itemCount: viewModel.tasks.length,
+                  itemBuilder: (context, index) {
+                    final task = viewModel.tasks[index];
+                    return TaskCard(
+                      key: ValueKey(task.id),
+                      task: task,
+                      onTap: () => context.push('/task/${task.id}'),
+                      onToggle: () =>
+                          context.read<TasksViewModel>().toggle(task.id),
+                    );
+                  },
+                ),
+              ),
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryHeader extends StatelessWidget {
+  const _SummaryHeader({required this.pendingCount});
+
+  final int pendingCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.accent, width: 2),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '$pendingCount',
+            style: textTheme.displaySmall?.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.bold,
             ),
-            child: Row(
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${viewModel.pendingCount}',
-                  style: textTheme.displaySmall?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
+                  'tareas pendientes',
+                  style: textTheme.titleMedium?.copyWith(
+                    color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'tareas pendientes',
-                        style: textTheme.titleMedium?.copyWith(
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        'Creador: $studentName · $courseName',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+                Text(
+                  'Creador: ${TaskListScreen.studentName} · '
+                  '${TaskListScreen.courseName}',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ],
             ),
           ),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              itemCount: viewModel.tasks.length,
-              itemBuilder: (context, index) {
-                final task = viewModel.tasks[index];
-                return TaskCard(
-                  key: ValueKey(task.id),
-                  task: task,
-                  onTap: () => context.push('/task/${task.id}'),
-                  onToggle: () =>
-                      context.read<TasksViewModel>().toggle(task.id),
-                );
-              },
-            ),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Vista para los estados vacío y error, con un botón que vuelve a cargar.
+class _MessageView extends StatelessWidget {
+  const _MessageView({
+    required this.icon,
+    required this.message,
+    required this.actionLabel,
+  });
+
+  final IconData icon;
+  final String message;
+  final String actionLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 48, color: AppColors.textSecondary),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => context.read<TasksViewModel>().load(),
+              child: Text(actionLabel),
+            ),
+          ],
+        ),
       ),
     );
   }
