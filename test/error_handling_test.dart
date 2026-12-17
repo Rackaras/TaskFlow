@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -35,12 +35,12 @@ void main() {
       expect(failure.canRetry, isTrue);
     });
 
-    test('sin conexiÃ³n', () {
+    test('sin conexión', () {
       final failure = ApiTaskRepository.mapDioException(
         _dioError(DioExceptionType.connectionError),
       );
       expect(failure.kind, TaskFailureKind.network);
-      expect(failure.message, 'Sin conexiÃ³n. Revisa tu internet.');
+      expect(failure.message, 'Sin conexión. Revisa tu internet.');
     });
 
     test('error del servidor', () {
@@ -51,7 +51,7 @@ void main() {
       expect(failure.message, contains('HTTP 500'));
     });
 
-    test('validaciÃ³n (400/422) no ofrece reintentar', () {
+    test('validación (400/422) no ofrece reintentar', () {
       final failure = ApiTaskRepository.mapDioException(
         _dioError(DioExceptionType.badResponse, status: 422),
       );
@@ -100,18 +100,18 @@ void main() {
     test('muestra el mensaje del TaskFailure al cargar', () async {
       final viewModel = TasksViewModel(
         FakeTaskRepository(
-          error: const TaskFailure('Sin conexiÃ³n.', TaskFailureKind.network),
+          error: const TaskFailure('Sin conexión.', TaskFailureKind.network),
         ),
       );
 
       await viewModel.load();
 
-      expect(viewModel.errorMessage, 'Sin conexiÃ³n.');
+      expect(viewModel.errorMessage, 'Sin conexión.');
       expect(viewModel.lastFailure!.kind, TaskFailureKind.network);
     });
 
     test(
-      'ignora un segundo envÃ­o mientras el primero sigue en curso',
+      'ignora un segundo envío mientras el primero sigue en curso',
       () async {
         final repository = _SlowRepository();
         final viewModel = TasksViewModel(repository);
@@ -137,13 +137,13 @@ void main() {
     ) async {
       final repository = FakeTaskRepository(
         error: const TaskFailure(
-          'Sin conexiÃ³n. Revisa tu internet.',
+          'Sin conexión. Revisa tu internet.',
           TaskFailureKind.network,
         ),
       );
       await tester.pumpWidget(buildTestApp(repository: repository));
       await tester.pumpAndSettle();
-      expect(find.text('Sin conexiÃ³n. Revisa tu internet.'), findsOneWidget);
+      expect(find.text('Sin conexión. Revisa tu internet.'), findsOneWidget);
 
       repository
         ..error = null
@@ -160,7 +160,7 @@ void main() {
       final repository = FakeTaskRepository(
         tasks: const [Task(id: 1, title: 'Tarea')],
         writeError: const TaskFailure(
-          'El servidor tardÃ³ demasiado en responder.',
+          'El servidor tardó demasiado en responder.',
           TaskFailureKind.timeout,
         ),
       );
@@ -170,22 +170,22 @@ void main() {
       await tester.tap(find.byTooltip('Marcar como completada'));
       await tester.pumpAndSettle();
       expect(
-        find.text('El servidor tardÃ³ demasiado en responder.'),
+        find.text('El servidor tardó demasiado en responder.'),
         findsOneWidget,
       );
       expect(find.widgetWithText(SnackBarAction, 'Reintentar'), findsOne);
 
       repository.writeError = const TaskFailure(
-        'La API rechazÃ³ los datos enviados.',
+        'La API rechazó los datos enviados.',
         TaskFailureKind.validation,
       );
       await tester.tap(find.byTooltip('Marcar como completada'));
       await tester.pumpAndSettle();
-      expect(find.text('La API rechazÃ³ los datos enviados.'), findsOneWidget);
+      expect(find.text('La API rechazó los datos enviados.'), findsOneWidget);
       expect(find.widgetWithText(SnackBarAction, 'Reintentar'), findsNothing);
     });
 
-    testWidgets('Guardar se deshabilita con un indicador mientras envÃ­a', (
+    testWidgets('Guardar se deshabilita con un indicador mientras envía', (
       tester,
     ) async {
       final repository = _SlowRepository();
@@ -214,7 +214,7 @@ void main() {
   });
 }
 
-/// Repositorio cuya creaciÃ³n espera a [createGate] para simular una red lenta.
+/// Repositorio cuya creación espera a [createGate] para simular una red lenta.
 class _SlowRepository extends FakeTaskRepository {
   final createGate = Completer<void>();
   int createCalls = 0;
