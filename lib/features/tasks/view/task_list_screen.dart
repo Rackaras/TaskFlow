@@ -161,7 +161,15 @@ class _TaskListScreenState extends State<TaskListScreen> {
                                 context.read<TasksViewModel>().load(),
                             child: ListView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                              // 88 deja espacio al botón flotante; se suma la
+                              // barra de navegación (Android dibuja de borde a
+                              // borde y la lista pasa por debajo).
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                0,
+                                16,
+                                88 + MediaQuery.paddingOf(context).bottom,
+                              ),
                               itemCount: visibleTasks.length,
                               itemBuilder: (context, index) {
                                 final task = visibleTasks[index];

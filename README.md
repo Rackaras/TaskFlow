@@ -6,10 +6,10 @@ Aplicación Android de gestión de tareas desarrollada en Flutter.
 
 | Listado | Detalle | Formulario | Búsqueda y filtros |
 |---|---|---|---|
-| ![Listado](docs/capturas/01-listado.jpg) | ![Detalle](docs/capturas/02-detalle.jpg) | ![Formulario con validaciones](docs/capturas/03-formulario-validacion.jpg) | ![Búsqueda y filtros](docs/capturas/04-busqueda-filtros.jpg) |
+| ![Listado](docs/capturas/01-listado.png) | ![Detalle](docs/capturas/02-detalle.png) | ![Formulario con validaciones](docs/capturas/03-formulario.png) | ![Búsqueda y filtros](docs/capturas/04-busqueda-filtros.png) |
 
-> Capturas tomadas de la vista previa web en tamaño de teléfono (375×812),
-> con los datos reales de la API.
+> Capturas del APK release en un Samsung Galaxy SM-S731B (Android 17), con los
+> datos reales de la API. Se ocultó la barra de estado del sistema.
 
 ## Alcance
 
