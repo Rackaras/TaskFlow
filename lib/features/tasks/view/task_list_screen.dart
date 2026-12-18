@@ -15,7 +15,6 @@ class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
 
   static const String appName = 'TaskFlow';
-  static const String courseName = 'Quinto "B"';
   static const String studentName = 'Raúl Cedeño Mendoza';
 
   @override
@@ -226,8 +225,7 @@ class _SummaryHeader extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Creador: ${TaskListScreen.studentName} · '
-                    '${TaskListScreen.courseName}',
+                    'Creador: ${TaskListScreen.studentName}',
                     style: textTheme.bodySmall?.copyWith(
                       color: AppColors.textSecondary,
                     ),

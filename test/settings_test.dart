@@ -139,7 +139,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Repasar variables y tipos en Dart'));
+      await tapTask(tester, 'Repasar variables y tipos en Dart');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Eliminar tarea'));
       await tester.pumpAndSettle();

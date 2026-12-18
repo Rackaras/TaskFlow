@@ -57,7 +57,7 @@ void main() {
     await tester.pumpWidget(buildTestApp());
     await tester.pump();
 
-    await tester.tap(find.text('Repasar variables y tipos en Dart'));
+    await tapTask(tester, 'Repasar variables y tipos en Dart');
     await tester.pumpAndSettle();
     expect(find.text('Detalle de tarea'), findsOneWidget);
     expect(find.text('Prioridad: Media'), findsOneWidget);
@@ -76,7 +76,7 @@ void main() {
     await tester.pump();
     final pending = tasks.where((task) => !task.completed).length;
 
-    await tester.tap(find.text('Repasar variables y tipos en Dart'));
+    await tapTask(tester, 'Repasar variables y tipos en Dart');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Marcar como completada'));
     await tester.pump();

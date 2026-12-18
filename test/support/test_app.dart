@@ -48,3 +48,12 @@ void usePhoneSize() {
     view.resetDevicePixelRatio();
   });
 }
+
+/// Toca la tarjeta con [title] tras desplazarla al inicio de la lista, para
+/// que el botón flotante no la tape.
+Future<void> tapTask(WidgetTester tester, String title) async {
+  final card = find.text(title);
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(card);
+}
